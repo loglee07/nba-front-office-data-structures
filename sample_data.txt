@@ -1,0 +1,38 @@
+# Sample data for the NBA Front Office Roster and Trade Decision Tool.
+# Team names are real. All players, ratings, salaries, and compatibility scores
+# are fictional and exist only for demonstration.
+#
+# TEAM,name
+# PLAYER,id,name,position,age,overall,salary in millions,team (blank = free agent)
+# LINK,team,team,trade compatibility from 1 to 10
+
+TEAM,Boston Celtics
+TEAM,New York Knicks
+TEAM,Miami Heat
+TEAM,Chicago Bulls
+TEAM,Denver Nuggets
+TEAM,Los Angeles Lakers
+TEAM,Utah Jazz
+
+PLAYER,101,Marcus Bell,PG,27,84,22.0,Boston Celtics
+PLAYER,102,Andre Whitlock,C,31,79,14.5,Boston Celtics
+PLAYER,103,Theo Ramsey,SF,24,88,30.0,New York Knicks
+PLAYER,104,Jalen Ortiz,SG,22,76,6.5,New York Knicks
+PLAYER,105,Chris Navarro,PG,28,85,24.0,Miami Heat
+PLAYER,106,Darius Cole,PF,33,74,9.0,Miami Heat
+PLAYER,107,Isaiah Grant,SG,25,81,16.0,Chicago Bulls
+PLAYER,108,Viktor Hale,C,26,91,41.0,Denver Nuggets
+PLAYER,109,Reggie Foster,SF,29,78,12.0,Denver Nuggets
+PLAYER,110,Malik Stone,PF,30,86,33.0,Los Angeles Lakers
+
+PLAYER,201,Omar Whitfield,SG,34,82,18.0,
+PLAYER,202,Tyler Brooks,SF,23,79,5.0,
+PLAYER,203,Eli Vaughn,PG,21,73,2.0,
+PLAYER,204,Nate Coleman,C,29,77,8.0,
+
+LINK,Boston Celtics,New York Knicks,3
+LINK,Boston Celtics,Miami Heat,8
+LINK,New York Knicks,Chicago Bulls,6
+LINK,Miami Heat,Chicago Bulls,7
+LINK,Chicago Bulls,Denver Nuggets,5
+LINK,Denver Nuggets,Los Angeles Lakers,4
