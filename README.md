@@ -11,6 +11,12 @@ order. This program does those jobs with a small sample dataset of 4 teams and 1
 players. The team names are real, but the players, ratings, and team connections are
 fictional.
 
+## Intended users
+
+- Coaches and front office staff who want to look up and compare players
+- Scouts who submit players to review
+- CS 210 students who want to see how each data structure can be used
+
 ## Features
 
 1. Add a player
@@ -156,3 +162,13 @@ Celtics after undo:
   Heat
   Lakers
 ```
+
+## Limitations and future improvements
+
+- The program runs a fixed demonstration. A future version could let the user type in
+  players and searches.
+- The sample data is written in `main.cpp`, and changes are not saved. A future version
+  could read from and write to a file.
+- Undo only works for adding a player, and there is no redo.
+- The binary search tree does not balance itself. A self-balancing tree would keep
+  insertion at O(log n).
