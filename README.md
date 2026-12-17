@@ -32,7 +32,7 @@ Feature 3 is shown in the sample run.
 8. Display connected teams
 
 All eight data structures are implemented and used: vector, linked list, hash table,
-stack, queue, binary search tree, heap, and graph. See [Data structures](#data-structures).
+stack, queue, binary search tree, heap, and graph. See [Data Structures Used](#data-structures-used).
 
 ## Remaining Work
 
@@ -53,12 +53,21 @@ The sample data does not trigger any of these issues.
 
 ## How to Build
 
-You need `g++` or Clang with C++17 support. Run these commands from the project folder.
+You need `g++` or Clang with C++17 support. Run this command from the project folder.
 
 ```bash
 g++ -std=c++17 -Wall -Wextra -Wpedantic main.cpp Player.cpp Team.cpp PlayerDatabase.cpp RosterManager.cpp TeamGraph.cpp -o nba_roster
+```
+
+## How to Run
+
+After building, run:
+
+```bash
 ./nba_roster
 ```
+
+The program needs no input. It runs a nine-step demonstration and then exits.
 
 ## How to Run Tests
 
@@ -71,18 +80,18 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic tests.cpp Player.cpp Team.cpp PlayerData
 There are 8 tests: successful search, unsuccessful search, roster insertion, stack undo,
 queue order, tree traversal, heap priority, and graph traversal.
 
-## Data structures
+## Data Structures Used
 
-| Structure | File | What it does |
-|---|---|---|
-| Vector | `PlayerDatabase` | Stores the complete player collection |
-| Linked list | `Team` | Stores one team's roster |
-| Hash table (`unordered_map`) | `PlayerDatabase` | Finds a player by ID |
-| Stack | `RosterManager` | Remembers added players so the newest can be undone |
-| Queue | `RosterManager` | Holds scouting requests, first in, first out |
-| Binary search tree | `PlayerDatabase` | Keeps players in rating order |
-| Heap (`priority_queue`) | `PlayerDatabase` | Gives the highest-rated free agent |
-| Graph | `TeamGraph` | Stores which teams are trade partners |
+| Structure | Where | What it does | Why it fits |
+|---|---|---|---|
+| Vector | `PlayerDatabase` | Stores the complete player collection | Keeps players in the order they were added and is easy to loop through |
+| Linked list | `Team` | Stores one team's roster | Adding a player is O(1), and removing one does not shift the others |
+| Hash table (`unordered_map`) | `PlayerDatabase` | Finds a player by ID | Average O(1) search instead of checking every player |
+| Stack | `RosterManager` | Remembers added players for undo | Undo needs the newest addition first |
+| Queue | `RosterManager` | Holds scouting requests | Requests should be handled in the order they arrive |
+| Binary search tree | `PlayerDatabase` | Keeps players in rating order | In-order traversal gives sorted players without a separate sort |
+| Heap (`priority_queue`) | `PlayerDatabase` | Gives the highest-rated free agent | The best player is always on top, so reading it is O(1) |
+| Graph | `TeamGraph` | Stores which teams are trade partners | Teams can have many connections, and BFS finds indirect ones |
 
 The linked list and binary search tree are written by hand. The others use the standard
 library.
