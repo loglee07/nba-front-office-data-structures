@@ -17,9 +17,12 @@ fictional.
 - Scouts who submit players to review
 - CS 210 students who want to see how each data structure can be used
 
-## Features
+## Completed Work
 
-1. Add a player
+All eight planned features work. Features 1, 2, and 4-8 are checked by `tests.cpp`.
+Feature 3 is shown in the sample run.
+
+1. Add a player (duplicate IDs and unknown teams are rejected)
 2. Search for a player by ID
 3. Display all players
 4. Display players in rating order
@@ -28,14 +31,38 @@ fictional.
 7. Undo the most recent player addition
 8. Display connected teams
 
-## Build and run
+All eight data structures are implemented and used: vector, linked list, hash table,
+stack, queue, binary search tree, heap, and graph. See [Data structures](#data-structures).
+
+## Remaining Work
+
+- Check player details before adding them, such as requiring a rating from 0 to 99
+- Let the user type in players and searches instead of running a fixed demonstration
+- Load the sample data from a file and save changes
+
+## Known Issues
+
+- A player with an invalid rating, a negative ID, or a blank name is accepted.
+- A scouting request from a team that does not exist is accepted and processed.
+- `TeamGraph` does not check team names, so a misspelled name becomes a new team in the
+  graph.
+- The binary search tree does not balance itself, so adding players in sorted rating
+  order makes insertion O(n).
+
+The sample data does not trigger any of these issues.
+
+## How to Build
+
+You need `g++` or Clang with C++17 support. Run these commands from the project folder.
 
 ```bash
 g++ -std=c++17 -Wall -Wextra -Wpedantic main.cpp Player.cpp Team.cpp PlayerDatabase.cpp RosterManager.cpp TeamGraph.cpp -o nba_roster
 ./nba_roster
 ```
 
-## Test
+## How to Run Tests
+
+This command builds and runs every test:
 
 ```bash
 g++ -std=c++17 -Wall -Wextra -Wpedantic tests.cpp Player.cpp Team.cpp PlayerDatabase.cpp RosterManager.cpp TeamGraph.cpp -o run_tests && ./run_tests
@@ -98,7 +125,9 @@ The tree's worst case happens when players are added in sorted rating order, bec
 tree does not balance itself. The player structures use O(n) space, and the graph uses
 O(V + E) space.
 
-## Sample output
+## Sample Run
+
+This is the complete output of `./nba_roster`:
 
 ```text
 NBA ROSTER ANALYZER
@@ -162,13 +191,3 @@ Celtics after undo:
   Heat
   Lakers
 ```
-
-## Limitations and future improvements
-
-- The program runs a fixed demonstration. A future version could let the user type in
-  players and searches.
-- The sample data is written in `main.cpp`, and changes are not saved. A future version
-  could read from and write to a file.
-- Undo only works for adding a player, and there is no redo.
-- The binary search tree does not balance itself. A self-balancing tree would keep
-  insertion at O(log n).
