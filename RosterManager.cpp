@@ -33,8 +33,12 @@ bool RosterManager::undoLastAdd() {
     return true;
 }
 
-void RosterManager::addScoutingRequest(const ScoutingRequest& request) {
+bool RosterManager::addScoutingRequest(const ScoutingRequest& request) {
+    if (teams.count(request.team) == 0) {
+        return false;
+    }
     scoutingRequests.push(request);
+    return true;
 }
 
 bool RosterManager::hasScoutingRequests() const {

@@ -24,13 +24,16 @@ class RosterManager {
 public:
     void addTeam(const std::string& teamName);
 
-    // Returns false if the ID is already used or the team does not exist.
+    // Returns false if the player is not valid, the ID is already used, or the
+    // team does not exist.
     bool addPlayer(const Player& player);
 
     // Returns false if there is nothing to undo.
     bool undoLastAdd();
 
-    void addScoutingRequest(const ScoutingRequest& request);
+    // Returns false if the team does not exist.
+    bool addScoutingRequest(const ScoutingRequest& request);
+
     bool hasScoutingRequests() const;
     std::string processNextRequest();  // returns a short report
 

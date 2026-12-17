@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 
+#include "Algorithms.h"
 #include "RosterManager.h"
 #include "TeamGraph.h"
 
@@ -98,6 +99,9 @@ void testHeapPriority() {
 
 void testGraphTraversal() {
     TeamGraph graph;
+    for (const std::string& team : {"A", "B", "C", "D", "X", "Y"}) {
+        graph.addTeam(team);
+    }
     graph.addConnection("A", "B");
     graph.addConnection("A", "C");
     graph.addConnection("B", "D");
@@ -105,6 +109,50 @@ void testGraphTraversal() {
     graph.addConnection("X", "Y");  // not connected to A
     const std::vector<std::string> expected = {"B", "C", "D"};
     check(graph.getConnectedTeams("A") == expected, "Connected teams (graph BFS)");
+}
+
+void testMergeSort() {
+    std::vector<Player> players = {{1, "Di", "C", 70, ""},
+                                   {2, "Bo", "C", 70, ""},
+                                   {3, "Ed", "C", 70, ""},
+                                   {4, "Ann", "C", 70, ""},
+                                   {5, "Cy", "C", 70, ""}};
+    mergeSortByName(players);
+    std::vector<Player> empty;
+    mergeSortByName(empty);
+    check(ids(players) == "4 2 5 1 3 " && empty.empty(), "Sort by name (merge sort)");
+}
+
+void testBinarySearch() {
+    const std::vector<Player> sorted = {
+        {1, "Ann", "C", 70, ""}, {2, "Bo", "C", 70, ""}, {3, "Cy", "C", 70, ""}};
+    bool allFound = true;
+    for (const Player& player : sorted) {
+        const Player* found = binarySearchByName(sorted, player.name);
+        allFound = allFound && found != nullptr && found->id == player.id;
+    }
+    check(allFound && binarySearchByName(sorted, "Zed") == nullptr &&
+              binarySearchByName({}, "Ann") == nullptr,
+          "Search by name (binary search)");
+}
+
+void testBadInput() {
+    RosterManager manager;
+    addSampleData(manager);
+    const bool anyPlayerAdded = manager.addPlayer({5, "High", "C", 100, ""}) ||
+                                manager.addPlayer({5, "Low", "C", -1, ""}) ||
+                                manager.addPlayer({-5, "Negative", "C", 70, ""}) ||
+                                manager.addPlayer({5, "", "C", 70, ""});
+    const bool requestAdded = manager.addScoutingRequest({"No Team", 3});
+
+    TeamGraph graph;
+    graph.addTeam("A");
+    const bool connectionAdded = graph.addConnection("A", "No Team");
+
+    check(!anyPlayerAdded && !requestAdded && !connectionAdded &&
+              manager.getDatabase().getAllPlayers().size() == 4 &&
+              !manager.hasScoutingRequests() && graph.getConnectedTeams("A").empty(),
+          "Bad input rejected (error handling)");
 }
 
 int main() {
@@ -116,6 +164,9 @@ int main() {
     testTreeTraversal();
     testHeapPriority();
     testGraphTraversal();
+    testMergeSort();
+    testBinarySearch();
+    testBadInput();
 
     std::cout << (failures == 0 ? "All tests passed" : "Some tests failed") << "\n";
     return failures == 0 ? 0 : 1;

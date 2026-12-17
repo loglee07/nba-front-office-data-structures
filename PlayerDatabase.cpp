@@ -5,7 +5,7 @@ PlayerDatabase::~PlayerDatabase() {
 }
 
 bool PlayerDatabase::addPlayer(const Player& player) {
-    if (indexById.count(player.id) > 0) {
+    if (!player.isValid() || indexById.count(player.id) > 0) {
         return false;
     }
     indexById[player.id] = players.size();

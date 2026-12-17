@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 
+#include "Algorithms.h"
 #include "RosterManager.h"
 #include "TeamGraph.h"
 
@@ -17,14 +18,20 @@ void printSearch(const RosterManager& manager, int playerId) {
               << (player != nullptr ? player->toString() : "not found") << "\n";
 }
 
+void printResult(const std::string& action, bool accepted) {
+    std::cout << "  " << action << ": " << (accepted ? "accepted" : "rejected") << "\n";
+}
+
 int main() {
     std::cout << "NBA ROSTER ANALYZER\n";
 
     std::cout << "\n1. Create sample teams and players\n";
     RosterManager manager;
+    TeamGraph graph;
     const std::vector<std::string> teams = {"Celtics", "Knicks", "Heat", "Lakers"};
     for (const std::string& team : teams) {
         manager.addTeam(team);
+        graph.addTeam(team);
     }
     // The players and ratings are fictional. An empty team means free agent.
     const std::vector<Player> samplePlayers = {
@@ -82,13 +89,31 @@ int main() {
     std::cout << "  " << (best != nullptr ? best->toString() : "none") << "\n";
 
     std::cout << "\n9. Teams connected to the Celtics (graph, BFS)\n";
-    TeamGraph graph;
     graph.addConnection("Celtics", "Knicks");
     graph.addConnection("Celtics", "Heat");
     graph.addConnection("Knicks", "Lakers");
     for (const std::string& team : graph.getConnectedTeams("Celtics")) {
         std::cout << "  " << team << "\n";
     }
+
+    std::cout << "\n10. Sort by name (merge sort), then search by name (binary search)\n";
+    std::vector<Player> byName = manager.getDatabase().getAllPlayers();
+    mergeSortByName(byName);
+    printPlayers(byName);
+    for (const std::string& name : {"Jalen Ortiz", "Nobody Here"}) {
+        const Player* player = binarySearchByName(byName, name);
+        std::cout << "Search for " << name << ": "
+                  << (player != nullptr ? player->toString() : "not found") << "\n";
+    }
+
+    std::cout << "\n11. Reject bad input (error handling)\n";
+    printResult("Player with duplicate ID 101",
+                manager.addPlayer({101, "Copy Cat", "C", 70, "Heat"}));
+    printResult("Player with rating 150", manager.addPlayer({113, "Too Good", "C", 150, ""}));
+    printResult("Player on unknown team", manager.addPlayer({114, "Lost Guy", "C", 70, "Bulls"}));
+    printResult("Scouting request from unknown team",
+                manager.addScoutingRequest({"Bulls", 109}));
+    printResult("Connection to unknown team", graph.addConnection("Celtics", "Bulls"));
 
     return 0;
 }

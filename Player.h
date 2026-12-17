@@ -12,6 +12,7 @@ struct Player {
     std::string team;
 
     bool isFreeAgent() const;
+    bool isValid() const;  // positive ID, a name, and a rating from 0 to 99
     std::string toString() const;
 };
 

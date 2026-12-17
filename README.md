@@ -19,10 +19,10 @@ fictional.
 
 ## Completed Work
 
-All eight planned features work. Features 1, 2, and 4-8 are checked by `tests.cpp`.
-Feature 3 is shown in the sample run.
+All of these features work. Every feature except 3 is checked by `tests.cpp`, and
+feature 3 is shown in the sample run.
 
-1. Add a player (duplicate IDs and unknown teams are rejected)
+1. Add a player
 2. Search for a player by ID
 3. Display all players
 4. Display players in rating order
@@ -30,33 +30,35 @@ Feature 3 is shown in the sample run.
 6. Add and process scouting requests
 7. Undo the most recent player addition
 8. Display connected teams
+9. Sort players by name and search by name
+10. Reject bad input: invalid ratings, IDs, or names, duplicate IDs, and unknown teams
 
 All eight data structures are implemented and used: vector, linked list, hash table,
-stack, queue, binary search tree, heap, and graph. See [Data Structures Used](#data-structures-used).
+stack, queue, binary search tree, heap, and graph. See
+[Data Structures Used](#data-structures-used).
 
 ## Remaining Work
 
-- Check player details before adding them, such as requiring a rating from 0 to 99
+The planned features are finished. Possible future improvements:
+
 - Let the user type in players and searches instead of running a fixed demonstration
 - Load the sample data from a file and save changes
+- Use a self-balancing tree
 
 ## Known Issues
 
-- A player with an invalid rating, a negative ID, or a blank name is accepted.
-- A scouting request from a team that does not exist is accepted and processed.
-- `TeamGraph` does not check team names, so a misspelled name becomes a new team in the
-  graph.
 - The binary search tree does not balance itself, so adding players in sorted rating
   order makes insertion O(n).
-
-The sample data does not trigger any of these issues.
+- Search by name needs the exact full name, including capital letters.
+- If two players have the same name, search by name returns only one of them. Search by
+  ID does not have this problem because IDs are unique.
 
 ## How to Build
 
 You need `g++` or Clang with C++17 support. Run this command from the project folder.
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Wpedantic main.cpp Player.cpp Team.cpp PlayerDatabase.cpp RosterManager.cpp TeamGraph.cpp -o nba_roster
+g++ -std=c++17 -Wall -Wextra -Wpedantic main.cpp Algorithms.cpp Player.cpp Team.cpp PlayerDatabase.cpp RosterManager.cpp TeamGraph.cpp -o nba_roster
 ```
 
 ## How to Run
@@ -67,18 +69,19 @@ After building, run:
 ./nba_roster
 ```
 
-The program needs no input. It runs a nine-step demonstration and then exits.
+The program needs no input. It runs an eleven-step demonstration and then exits.
 
 ## How to Run Tests
 
 This command builds and runs every test:
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Wpedantic tests.cpp Player.cpp Team.cpp PlayerDatabase.cpp RosterManager.cpp TeamGraph.cpp -o run_tests && ./run_tests
+g++ -std=c++17 -Wall -Wextra -Wpedantic tests.cpp Algorithms.cpp Player.cpp Team.cpp PlayerDatabase.cpp RosterManager.cpp TeamGraph.cpp -o run_tests && ./run_tests
 ```
 
-There are 8 tests: successful search, unsuccessful search, roster insertion, stack undo,
-queue order, tree traversal, heap priority, and graph traversal.
+There are 11 tests: successful search, unsuccessful search, roster insertion, stack undo,
+queue order, tree traversal, heap priority, graph traversal, merge sort, binary search,
+and bad input.
 
 ## Data Structures Used
 
@@ -111,6 +114,15 @@ library.
 - **Graph:** Each team keeps a list of its neighbors. Breadth-first search (BFS) finds
   every team that can be reached, starting with the closest.
 
+## Algorithms Used
+
+| Algorithm | Where | Why it fits |
+|---|---|---|
+| Merge sort | `Algorithms` | Sorts players by name in O(n log n), even in the worst case |
+| Binary search | `Algorithms` | Finds a name in the sorted list without checking every player |
+| In-order traversal | `PlayerDatabase` | Lists players in rating order |
+| Breadth-first search | `TeamGraph` | Finds connected teams, nearest first |
+
 ## Big-O complexity
 
 | Operation | Time |
@@ -127,6 +139,8 @@ library.
 | Read the highest-rated free agent (heap) | O(1) |
 | Rebuild the heap when undoing a free agent | O(n + f log f) |
 | BFS (graph) | O(V + E) average |
+| Sort by name (merge sort) | O(n log n), with O(n) extra space |
+| Search by name (binary search) | O(log n) |
 
 Here `n` is the number of players, `r` is the number of players on one team, `f` is the
 number of free agents, `V` is the number of teams, and `E` is the number of connections.
@@ -199,4 +213,26 @@ Celtics after undo:
   Knicks
   Heat
   Lakers
+
+10. Sort by name (merge sort), then search by name (binary search)
+  #102 Andre Whitlock, C, rating 79, Celtics
+  #105 Chris Navarro, PG, rating 85, Heat
+  #106 Darius Cole, PF, rating 74, Heat
+  #111 Eli Vaughn, PG, rating 73, Free Agent
+  #104 Jalen Ortiz, SG, rating 76, Knicks
+  #108 Malik Stone, PF, rating 86, Lakers
+  #101 Marcus Bell, PG, rating 84, Celtics
+  #109 Omar Whitfield, SG, rating 82, Free Agent
+  #103 Theo Ramsey, SF, rating 88, Knicks
+  #110 Tyler Brooks, SF, rating 80, Free Agent
+  #107 Viktor Hale, C, rating 91, Lakers
+Search for Jalen Ortiz: #104 Jalen Ortiz, SG, rating 76, Knicks
+Search for Nobody Here: not found
+
+11. Reject bad input (error handling)
+  Player with duplicate ID 101: rejected
+  Player with rating 150: rejected
+  Player on unknown team: rejected
+  Scouting request from unknown team: rejected
+  Connection to unknown team: rejected
 ```

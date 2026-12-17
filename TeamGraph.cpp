@@ -3,9 +3,17 @@
 #include <queue>
 #include <unordered_set>
 
-void TeamGraph::addConnection(const std::string& teamA, const std::string& teamB) {
+void TeamGraph::addTeam(const std::string& team) {
+    neighbors[team];  // creates an empty neighbor list if the team is new
+}
+
+bool TeamGraph::addConnection(const std::string& teamA, const std::string& teamB) {
+    if (neighbors.count(teamA) == 0 || neighbors.count(teamB) == 0 || teamA == teamB) {
+        return false;
+    }
     neighbors[teamA].push_back(teamB);
     neighbors[teamB].push_back(teamA);
+    return true;
 }
 
 std::vector<std::string> TeamGraph::getConnectedTeams(const std::string& start) const {

@@ -9,8 +9,11 @@
 // partners. Stored as an adjacency list.
 class TeamGraph {
 public:
-    // Connects two teams in both directions.
-    void addConnection(const std::string& teamA, const std::string& teamB);
+    void addTeam(const std::string& team);
+
+    // Connects two teams in both directions. Returns false if either team has not
+    // been added or if both names are the same.
+    bool addConnection(const std::string& teamA, const std::string& teamB);
 
     // Breadth-first search. Returns every team that can be reached from the
     // starting team, nearest first. The starting team is not included.

@@ -23,8 +23,10 @@ public:
     PlayerDatabase(const PlayerDatabase&) = delete;
     PlayerDatabase& operator=(const PlayerDatabase&) = delete;
 
-    bool addPlayer(const Player& player);  // false if the ID is already used
-    void removeLastPlayer();               // removes the newest player (for undo)
+    // Returns false if the player is not valid or the ID is already used.
+    bool addPlayer(const Player& player);
+
+    void removeLastPlayer();  // removes the newest player (for undo)
 
     // These return nullptr if there is no such player. Do not keep the pointer
     // after adding or removing players.
