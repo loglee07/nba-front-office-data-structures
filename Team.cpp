@@ -1,51 +1,40 @@
 #include "Team.h"
 
-#include <utility>
-
-Team::Team(std::string name) : name_(std::move(name)) {}
-
-bool Team::addPlayer(const Player& player) {
-    if (isFull() || hasPlayer(player.id())) {
-        return false;
+Team::~Team() {
+    while (head != nullptr) {
+        Node* next = head->next;
+        delete head;
+        head = next;
     }
-    roster_.push_back(player);
-    return true;
+}
+
+void Team::addPlayer(const Player& player) {
+    head = new Node{player, head};
 }
 
 bool Team::removePlayer(int playerId) {
-    for (auto it = roster_.begin(); it != roster_.end(); ++it) {
-        if (it->id() == playerId) {
-            roster_.erase(it);
-            return true;
-        }
+    Node* previous = nullptr;
+    Node* current = head;
+    while (current != nullptr && current->player.id != playerId) {
+        previous = current;
+        current = current->next;
     }
-    return false;
+    if (current == nullptr) {
+        return false;
+    }
+    if (previous == nullptr) {
+        head = current->next;
+    } else {
+        previous->next = current->next;
+    }
+    delete current;
+    return true;
 }
 
-bool Team::hasPlayer(int playerId) const {
-    for (const Player& player : roster_) {
-        if (player.id() == playerId) {
-            return true;
-        }
+std::vector<Player> Team::getRoster() const {
+    std::vector<Player> roster;
+    for (Node* current = head; current != nullptr; current = current->next) {
+        roster.push_back(current->player);
     }
-    return false;
-}
-
-double Team::totalSalary() const {
-    double total = 0.0;
-    for (const Player& player : roster_) {
-        total += player.salary();
-    }
-    return total;
-}
-
-double Team::averageRating() const {
-    if (roster_.empty()) {
-        return 0.0;
-    }
-    double total = 0.0;
-    for (const Player& player : roster_) {
-        total += player.overall();
-    }
-    return total / static_cast<double>(roster_.size());
+    return roster;
 }

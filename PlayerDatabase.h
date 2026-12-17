@@ -2,33 +2,55 @@
 #define PLAYER_DATABASE_H
 
 #include <cstddef>
-#include <string>
+#include <queue>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "Player.h"
 
-// Every player known to the program.
-//   VECTOR:     stores the complete player dataset.
-//   HASH TABLE: maps a player ID to that player's position in the vector.
+// Stores every player and keeps them organized in four ways:
+//   VECTOR             - the complete player collection
+//   HASH TABLE         - finds a player by ID
+//   BINARY SEARCH TREE - keeps players in rating order
+//   HEAP               - gives the highest-rated free agent
 class PlayerDatabase {
 public:
-    // Returns false if the record is invalid or the ID is already in use.
-    bool addPlayer(const Player& player);
+    PlayerDatabase() = default;
+    ~PlayerDatabase();
 
-    // Average O(1) lookup. Returns nullptr if the ID does not exist.
-    // The pointer is only safe to use until the next addPlayer call.
-    const Player* findById(int playerId) const;
+    // The database owns its tree nodes, so copying is not allowed.
+    PlayerDatabase(const PlayerDatabase&) = delete;
+    PlayerDatabase& operator=(const PlayerDatabase&) = delete;
 
-    // Returns false if the ID does not exist.
-    bool setTeam(int playerId, const std::string& teamName);
+    bool addPlayer(const Player& player);  // false if the ID is already used
+    void removeLastPlayer();               // removes the newest player (for undo)
 
-    const std::vector<Player>& players() const { return players_; }
-    std::size_t size() const { return players_.size(); }
+    // These return nullptr if there is no such player. Do not keep the pointer
+    // after adding or removing players.
+    const Player* findPlayer(int playerId) const;
+    const Player* highestRatedFreeAgent() const;
+
+    const std::vector<Player>& getAllPlayers() const;
+    std::vector<Player> getPlayersByRating() const;  // lowest to highest
 
 private:
-    std::vector<Player> players_;
-    std::unordered_map<int, std::size_t> indexById_;
+    struct TreeNode {
+        int rating;
+        int playerId;
+        TreeNode* left;
+        TreeNode* right;
+    };
+
+    void insertNode(TreeNode*& node, const Player& player);
+    void removeNewestNode(TreeNode*& node, const Player& player);
+    void inOrder(const TreeNode* node, std::vector<Player>& result) const;
+    void deleteTree(TreeNode* node);
+
+    std::vector<Player> players;
+    std::unordered_map<int, std::size_t> indexById;      // player ID -> vector index
+    TreeNode* root = nullptr;
+    std::priority_queue<std::pair<int, int>> freeAgents;  // (rating, player ID)
 };
 
 #endif

@@ -1,179 +1,94 @@
-// End-to-end demonstration of the roster and trade decision tool.
-// Usage: ./nba_tool [data file]      (default: sample_data.txt)
-
-#include <exception>
-#include <fstream>
-#include <iomanip>
 #include <iostream>
 #include <string>
 #include <vector>
 
 #include "RosterManager.h"
+#include "TeamGraph.h"
 
-namespace {
-
-void printStep(int number, const std::string& title) {
-    std::cout << "\n=== STEP " << number << ": " << title << " ===\n";
-}
-
-void printRoster(const RosterManager& manager, const std::string& teamName) {
-    const Team* team = manager.findTeam(teamName);
-    if (team == nullptr) {
-        std::cout << teamName << ": no such team\n";
-        return;
-    }
-    std::cout << teamName << " roster (" << team->roster().size()
-              << " players, payroll $" << team->totalSalary() << "M, average OVR "
-              << team->averageRating() << ")\n";
-    if (team->roster().empty()) {
-        std::cout << "  (empty)\n";
-    }
-    for (const Player& player : team->roster()) {
-        std::cout << "  " << player.summary() << "\n";
+void printPlayers(const std::vector<Player>& players) {
+    for (const Player& player : players) {
+        std::cout << "  " << player.toString() << "\n";
     }
 }
 
-void printHistory(const RosterManager& manager, const std::string& teamName) {
-    std::cout << teamName << " history, oldest first:\n";
-    const Team* team = manager.findTeam(teamName);
-    if (team == nullptr || team->history().empty()) {
-        std::cout << "  (no transactions)\n";
-        return;
-    }
-    for (const std::string& line : team->history().traverse()) {
-        std::cout << "  -> " << line << "\n";
-    }
+void printSearch(const RosterManager& manager, int playerId) {
+    const Player* player = manager.getDatabase().findPlayer(playerId);
+    std::cout << "Search for ID " << playerId << ": "
+              << (player != nullptr ? player->toString() : "not found") << "\n";
 }
 
-void printPlayers(const RosterManager& manager, const std::vector<int>& playerIds) {
-    for (int id : playerIds) {
-        std::cout << "  " << manager.findPlayer(id)->summary() << "\n";
+int main() {
+    std::cout << "NBA ROSTER ANALYZER\n";
+
+    std::cout << "\n1. Create sample teams and players\n";
+    RosterManager manager;
+    const std::vector<std::string> teams = {"Celtics", "Knicks", "Heat", "Lakers"};
+    for (const std::string& team : teams) {
+        manager.addTeam(team);
     }
-}
+    // The players and ratings are fictional. An empty team means free agent.
+    const std::vector<Player> samplePlayers = {
+        {101, "Marcus Bell", "PG", 84, "Celtics"},
+        {102, "Andre Whitlock", "C", 79, "Celtics"},
+        {103, "Theo Ramsey", "SF", 88, "Knicks"},
+        {104, "Jalen Ortiz", "SG", 76, "Knicks"},
+        {105, "Chris Navarro", "PG", 85, "Heat"},
+        {106, "Darius Cole", "PF", 74, "Heat"},
+        {107, "Viktor Hale", "C", 91, "Lakers"},
+        {108, "Malik Stone", "PF", 86, "Lakers"},
+        {109, "Omar Whitfield", "SG", 82, ""},
+        {110, "Tyler Brooks", "SF", 80, ""},
+        {111, "Eli Vaughn", "PG", 73, ""},
+    };
+    std::cout << "Created " << teams.size() << " teams and " << samplePlayers.size()
+              << " players\n";
 
-void signAndReport(RosterManager& manager, int playerId, const std::string& team) {
-    const bool signedOk = manager.signPlayer(playerId, team);
-    std::cout << "Sign player #" << playerId << " to " << team << ": "
-              << (signedOk ? "success" : "not allowed") << "\n";
-}
-
-void searchAndReport(const RosterManager& manager, int playerId) {
-    std::cout << "Search for ID " << playerId << ": ";
-    if (const Player* player = manager.findPlayer(playerId)) {
-        std::cout << "FOUND " << player->summary() << "\n";
-    } else {
-        std::cout << "NOT FOUND\n";
+    std::cout << "\n2. Add players to rosters (vector stores all players)\n";
+    for (const Player& player : samplePlayers) {
+        if (!manager.addPlayer(player)) {
+            std::cout << "Could not add " << player.name << "\n";
+        }
     }
-}
+    printPlayers(manager.getDatabase().getAllPlayers());
 
-void printConnections(const RosterManager& manager, const std::string& team,
-                      int minCompatibility) {
-    std::cout << "BFS from " << team << ", compatibility " << minCompatibility
-              << " or higher:\n";
-    const auto reachable = manager.network().connectedTeams(team, minCompatibility);
-    if (reachable.empty()) {
-        std::cout << "  (no connected teams)\n";
-    }
-    for (const auto& result : reachable) {
-        std::cout << "  " << result.steps << " step(s): " << result.team << "\n";
-    }
-}
+    std::cout << "\n3. Search by player ID (hash table)\n";
+    printSearch(manager, 105);
+    printSearch(manager, 999);
 
-void runDemo(RosterManager& manager, std::istream& data) {
-    const std::string celtics = "Boston Celtics";
-    const std::string heat = "Miami Heat";
-    const std::string jazz = "Utah Jazz";
+    std::cout << "\n4. Celtics roster, newest first (linked list)\n";
+    printPlayers(manager.getRoster("Celtics"));
 
-    printStep(1, "Load players and teams (vector)");
-    manager.loadFromStream(data);
-    std::cout << "Loaded " << manager.database().size() << " players.\n";
-    printRoster(manager, celtics);
-    printRoster(manager, jazz);
+    std::cout << "\n5. Undo the latest player addition (stack)\n";
+    manager.addPlayer({112, "Isaiah Grant", "SG", 81, "Celtics"});
+    std::cout << "Celtics after adding Isaiah Grant:\n";
+    printPlayers(manager.getRoster("Celtics"));
+    manager.undoLastAdd();
+    std::cout << "Celtics after undo:\n";
+    printPlayers(manager.getRoster("Celtics"));
 
-    printStep(2, "Add players to a team roster (vector)");
-    signAndReport(manager, 203, jazz);
-    signAndReport(manager, 204, jazz);
-    printRoster(manager, jazz);
-
-    printStep(3, "Search for a player by ID (hash table)");
-    searchAndReport(manager, 105);
-    searchAndReport(manager, 999);
-
-    printStep(4, "Record a trade (linked list + stack)");
-    const bool traded = manager.tradePlayers(101, 105);
-    std::cout << "Trade player #101 for player #105: "
-              << (traded ? "success" : "not allowed") << "\n";
-    printHistory(manager, celtics);
-    printHistory(manager, jazz);
-    std::cout << "Transactions on the undo stack: " << manager.undoCount() << "\n";
-    printRoster(manager, celtics);
-
-    printStep(5, "Undo the most recent transaction (stack)");
-    if (const auto undone = manager.undoLast()) {
-        std::cout << undone->describe() << "\n";
-    } else {
-        std::cout << "Nothing could be undone.\n";
-    }
-    std::cout << "Transactions on the undo stack: " << manager.undoCount() << "\n";
-    printRoster(manager, celtics);
-    printHistory(manager, celtics);
-
-    printStep(6, "Process requests in arrival order (queue)");
-    manager.submitRequest(TradeRequest::scouting(celtics, 201));
-    manager.submitRequest(TradeRequest::trade(celtics, 101, 105));
-    manager.submitRequest(TradeRequest::trade(celtics, 101, 103));
-    std::cout << "Requests waiting: " << manager.pendingRequestCount() << "\n";
-    while (const auto result = manager.processNextRequest()) {
-        std::cout << result->request.describe() << "\n  " << result->report << "\n  "
-                  << (result->recommended ? "RECOMMENDED" : "NOT RECOMMENDED") << "\n";
-    }
-    std::cout << "Requests waiting: " << manager.pendingRequestCount() << "\n";
-
-    printStep(7, "Players by overall rating (binary search tree)");
-    std::cout << "In-order traversal, lowest to highest:\n";
-    printPlayers(manager, manager.ratingTree().inOrder());
-    std::cout << "Range search, ratings 80 to 86:\n";
-    printPlayers(manager, manager.ratingTree().searchRange(80, 86));
-
-    printStep(8, "Highest-priority free agent (heap)");
-    FreeAgentHeap freeAgents = manager.rankFreeAgents();
-    if (freeAgents.empty()) {
-        std::cout << "No free agents available.\n";
-    } else {
-        std::cout << "Top target: " << freeAgents.top().summary() << "\n";
-        std::cout << "Full ranking:\n";
-    }
-    while (!freeAgents.empty()) {
-        const Player player = freeAgents.pop();
-        std::cout << "  score " << player.priorityScore() << "  " << player.summary()
-                  << "\n";
+    std::cout << "\n6. Process scouting requests in order (queue)\n";
+    manager.addScoutingRequest({"Celtics", 109});
+    manager.addScoutingRequest({"Heat", 110});
+    manager.addScoutingRequest({"Knicks", 107});
+    while (manager.hasScoutingRequests()) {
+        std::cout << "  " << manager.processNextRequest() << "\n";
     }
 
-    printStep(9, "Connected trade partners (graph BFS)");
-    printConnections(manager, celtics, TradeNetwork::MIN_WEIGHT);
-    printConnections(manager, celtics, RosterManager::MIN_TRADE_COMPATIBILITY);
-    printConnections(manager, jazz, TradeNetwork::MIN_WEIGHT);
-}
+    std::cout << "\n7. Players from lowest to highest rating (binary search tree)\n";
+    printPlayers(manager.getDatabase().getPlayersByRating());
 
-}  // namespace
+    std::cout << "\n8. Highest-rated free agent (heap)\n";
+    const Player* best = manager.getDatabase().highestRatedFreeAgent();
+    std::cout << "  " << (best != nullptr ? best->toString() : "none") << "\n";
 
-int main(int argc, char* argv[]) {
-    const std::string path = argc > 1 ? argv[1] : "sample_data.txt";
-    std::ifstream file(path);
-    if (!file) {
-        std::cerr << "Error: could not open " << path << "\n";
-        return 1;
+    std::cout << "\n9. Teams connected to the Celtics (graph, BFS)\n";
+    TeamGraph graph;
+    graph.addConnection("Celtics", "Knicks");
+    graph.addConnection("Celtics", "Heat");
+    graph.addConnection("Knicks", "Lakers");
+    for (const std::string& team : graph.getConnectedTeams("Celtics")) {
+        std::cout << "  " << team << "\n";
     }
 
-    std::cout << std::fixed << std::setprecision(1);
-    std::cout << "NBA FRONT OFFICE ROSTER AND TRADE DECISION TOOL\n";
-    try {
-        RosterManager manager;
-        runDemo(manager, file);
-    } catch (const std::exception& error) {
-        std::cerr << "Error: " << error.what() << "\n";
-        return 1;
-    }
-    std::cout << "\nDemo complete.\n";
     return 0;
 }

@@ -1,42 +1,33 @@
 #ifndef TEAM_H
 #define TEAM_H
 
-#include <cstddef>
-#include <string>
 #include <vector>
 
 #include "Player.h"
-#include "RosterHistory.h"
 
-// An NBA team: its current players (VECTOR) and its transaction log (LINKED LIST).
+// An NBA team. The roster is a LINKED LIST of players.
 class Team {
 public:
-    static constexpr std::size_t MAX_ROSTER_SIZE = 15;
+    Team() = default;
+    ~Team();
 
-    explicit Team(std::string name);
+    // The team owns its nodes, so copying is not allowed.
+    Team(const Team&) = delete;
+    Team& operator=(const Team&) = delete;
 
-    const std::string& name() const { return name_; }
-    const std::vector<Player>& roster() const { return roster_; }
-    RosterHistory& history() { return history_; }
-    const RosterHistory& history() const { return history_; }
+    void addPlayer(const Player& player);  // insert at the head, O(1)
+    bool removePlayer(int playerId);       // false if not on the roster, O(r)
 
-    // Returns false if the roster is full or the player is already on it.
-    bool addPlayer(const Player& player);
-
-    // Returns false if the player is not on this roster.
-    bool removePlayer(int playerId);
-
-    bool hasPlayer(int playerId) const;
-    bool isFull() const { return roster_.size() >= MAX_ROSTER_SIZE; }
-
-    // Both return 0 for an empty roster.
-    double totalSalary() const;
-    double averageRating() const;
+    // Walks the list from head to tail, so the newest player comes first.
+    std::vector<Player> getRoster() const;
 
 private:
-    std::string name_;
-    std::vector<Player> roster_;
-    RosterHistory history_;
+    struct Node {
+        Player player;
+        Node* next;
+    };
+
+    Node* head = nullptr;
 };
 
 #endif
